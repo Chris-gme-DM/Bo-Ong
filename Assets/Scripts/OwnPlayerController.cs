@@ -1,14 +1,19 @@
+using FishNet.Connection;
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 
 public class OwnPlayerController : NetworkBehaviour
 {
-    private readonly SyncVar<Color> playerColor = new SyncVar<Color>();
-    private readonly SyncVar<bool> isReady = new SyncVar<bool>();
+    // SyncVars
+    private readonly SyncVar<Color> playerColor = new();            // Player color SyncVar, synchronized across server and clients
+    private readonly SyncVar<bool> isReady = new();                 // Player ready state SyncVar, synchronized across server and clients
+    private readonly SyncVar<string> playerPaddleText = new();      // Player paddle text SyncVar, synchronized across server and clients
+    public SyncVar<string> PlayerPaddleText => playerPaddleText;
     public bool IsReady => isReady.Value;
 
     private Renderer playerRenderer;
@@ -41,19 +46,29 @@ public class OwnPlayerController : NetworkBehaviour
     private IEnumerator DelayedIsOwner()
     {
         playerColor.OnChange += OnColorChanged;
+        playerPaddleText.OnChange += OnNameChanged;
         playerRenderer = GetComponentInChildren<Renderer>();
-        playerRenderer.material = new Material(playerRenderer.material);
+        playerRenderer.material = new (playerRenderer.material);
         playerRenderer.material.color = playerColor.Value;
+        playerPaddleText.Value = GetComponentInChildren<TMP_Text>().text;
         yield return null; // Wait a frame to ensure ownership is set
         if (IsOwner)
         {
-            ChangeColor(Random.value, Random.value, Random.value);
-
+            var players = FindObjectsByType<OwnPlayerController>(FindObjectsSortMode.InstanceID);
+            if (this == players[0])
+            {
+                ChangeColor(0, 0 , 255);
+            } else
+            {
+                ChangeColor(255, 0 ,0);
+            }
             moveAction?.Enable();
             colorChangeAction?.Enable();
             if (TimeManager != null)
                 TimeManager.OnTick += OnTick;
+            Debug.Log("I am the owner of " + gameObject);
         }
+        OwnNetworkGameManager.Instance.UpdateConnectedPlayers();
     }
     #endregion
 
@@ -63,12 +78,12 @@ public class OwnPlayerController : NetworkBehaviour
              
         if (isReady.Value)
         {
-            HandleInput();       
+            HandleInput();
         }
         else
         {
             CheckForChangeColor();
-        }      
+        }
     }
 
     #region ReadyStateHandling
@@ -80,12 +95,17 @@ public class OwnPlayerController : NetworkBehaviour
         if (transform.position.x < 0)
         {
             OwnNetworkGameManager.Instance.Player1.Value = name;
+            playerPaddleText.Value = name;
+            OwnNetworkGameManager.Instance.IsPlayer1Ready.Value = isReady.Value;
+            Debug.Log(name + " is " + isReady.Value);
         }
         else
         {
             OwnNetworkGameManager.Instance.Player2.Value = name;
+            playerPaddleText.Value = name;
+            OwnNetworkGameManager.Instance.IsPlayer2Ready.Value = isReady.Value;
+            Debug.Log(name + " is " + isReady.Value);
         }
-
         OwnNetworkGameManager.Instance.DisableNameField(Owner, isReady.Value);
         OwnNetworkGameManager.Instance.CheckAndStartGame();
     }
@@ -130,5 +150,13 @@ public class OwnPlayerController : NetworkBehaviour
         playerRenderer.material.color = newColor;
         //Also possible: playerRenderer.material.color = playerColor.Value;
     }
-#endregion
+    private void OnNameChanged(string prevName, string newName, bool asServer)
+    {
+        TMP_Text textComponent = GetComponentInChildren<TMP_Text>();
+        if (textComponent != null)
+        {
+            textComponent.text = newName;
+        }
+    }
+    #endregion
 }

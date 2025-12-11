@@ -180,12 +180,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 7054742197131258266}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e193e0fa2d08134baa2fdd5cd932b1a, type: 3}
+  m_Script: {fileID: 11500000, guid: eafce2e0fe73e974196b4d993fa0a401, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _componentIndexCache: 0
+  _componentIndexCache: 255
   _addedNetworkObject: {fileID: 4793650246464065461}
-  _networkObjectCache: {fileID: 4793650246464065461}
+  _networkObjectCache: {fileID: 0}
 --- !u!114 &-8305036298234246550
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -251,7 +251,7 @@ MonoBehaviour:
   <PredictedSpawn>k__BackingField: {fileID: 0}
   <PredictedOwner>k__BackingField: {fileID: 0}
   NetworkBehaviours:
-  - {fileID: 32853198688696004}
+  - {fileID: 0}
   - {fileID: -8305036298234246550}
   InitializedParentNetworkBehaviour: {fileID: 0}
   InitializedNestedNetworkObjects: []
@@ -280,7 +280,7 @@ MonoBehaviour:
   _teleportThreshold: 1
   <PrefabId>k__BackingField: 0
   <SpawnableCollectionId>k__BackingField: 0
-  <AssetPathHash>k__BackingField: 1136365560228894472
+  <AssetPathHash>k__BackingField: 17141456174694237989
   SceneId: 0
   SerializedTransformProperties:
     Position: {x: -0.01, y: -0.15712291, z: 0}

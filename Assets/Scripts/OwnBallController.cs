@@ -1,10 +1,13 @@
 using FishNet.Object;
+using FishNet.Object.Synchronizing;
 using UnityEngine;
 
 public class OwnBallController : NetworkBehaviour
 {
     private Rigidbody rb;
     private float roundTime;
+    private Color ballColor;
+    private Renderer ballRenderer;
 
     private Vector3 lastVelocity;
     private Vector3 goalVelocity;
@@ -15,6 +18,9 @@ public class OwnBallController : NetworkBehaviour
 
         rb = GetComponentInChildren<Rigidbody>();
         goalVelocity = new Vector3(Random.Range(-1f, 1f), Random.Range(-0.5f, 0.5f), 0);
+        ballColor = new Color(Random.Range(0f, 1f), Random.Range(0f, 1f), Random.Range(0f, 1f));
+        ballRenderer = GetComponentInChildren<Renderer>();
+        ballRenderer.material.color = ballColor;
     }
 
     private void FixedUpdate()
